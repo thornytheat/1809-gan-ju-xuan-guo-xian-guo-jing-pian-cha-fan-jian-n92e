@@ -84,6 +84,15 @@ def grading_record(reference:str):
     except KeyError as grading_error:
         raise HTTPException(status_code=404,detail='本批没有该单据') from grading_error
 
+@app.get('/api/records/{reference}/trial')
+def grading_trial(reference:str):
+    try:
+        return current().trial_advice(reference).public()
+    except KeyError as grading_error:
+        raise HTTPException(status_code=404,detail='本批没有该单据') from grading_error
+    except ValueError as grading_error:
+        raise HTTPException(status_code=422,detail=str(grading_error)) from grading_error
+
 @app.get('/api/evidence')
 def grading_evidence():
     return current().evidence()

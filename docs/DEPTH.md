@@ -12,6 +12,7 @@
 | M6 | harvest_shift · 按历史分桶和工位构成报告分布变化 | 分级返拣单 | `src/citralign/harvest_shift/service.py` | `tests/test_harvest_shift.py` |
 | M7 | size_repick · 按多条状态约束和可用容量形成处置单 | 分级返拣单 | `src/citralign/size_repick/service.py` | `tests/test_size_repick.py` |
 | M8 | grade_docket · 原子签发、并发拦截和 CSV 守恒导出 | 分级返拣单 | `src/citralign/grade_docket/service.py` | `tests/test_grade_docket.py` |
+| M9 | trial_tuning · 滚筒间距与皮带速度的小幅试调网格、历史工况凸包和跨线安全余量 | 分级返拣单 | `src/citralign/trial_tuning/service.py` | `tests/test_trial_tuning.py` |
 
 ## 陷阱登记
 
@@ -27,9 +28,14 @@
 | TRAP-44 | 分布外警戒转人工 | 显式边界验证与可定位回执 | `src/citralign/size_profile/service.py` | `tests/test_size_profile.py::test_ood_can_veto_a_high_point_forecast` |
 | TRAP-53 | 逐笔与批量推断一致 | 显式边界验证与可定位回执 | `src/citralign/fruit_knn/service.py` | `tests/test_fruit_knn.py::test_batch_and_singleton_agree` |
 | TRAP-54 | 上游变化更新预览指纹 | 显式边界验证与可定位回执 | `src/citralign/grade_docket/service.py` | `tests/test_grade_docket.py::test_changed_input_rejects_old_preview` |
+| TRAP-61 | 单值常见但搭配超出工位历史工况 | 显式边界验证与可定位回执 | `src/citralign/trial_tuning/envelope.py` | `tests/test_trial_tuning.py::test_pair_outside_station_history_is_vetoed` |
+| TRAP-62 | 测量误差与预测区间叠加后跨线 | 显式边界验证与可定位回执 | `src/citralign/trial_tuning/service.py` | `tests/test_trial_tuning.py::test_worst_case_stacks_both_measurement_errors_and_interval` |
+| TRAP-63 | 相同输入试调建议必须可重放 | 显式边界验证与可定位回执 | `src/citralign/trial_tuning/service.py` | `tests/test_trial_tuning.py::test_advice_is_deterministic_and_read_only` |
 
 ## 对账与不变量规则
 
 - 返拣占用分钟 = 已预留量 + 剩余量。
 - 预览绑定输入数据、建模结果和容量参数。签发凭当前版本比较并返回可回放快照。
 - 原始交付数量等于接收笔数和隔离笔数之和。
+- 试调建议为只读派生：不修改原始读数、候选单与已签发排班；迟到记录不参与，相同输入重算得到相同建议。
+- 试调最坏情形 = 两项测量误差四角点预测的校准上界最大值 + 校准残差半径；余量低于安全余量的组合一律不推荐。

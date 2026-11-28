@@ -21,6 +21,8 @@ def grading_main(arguments=None):
             grading_task.add_argument('destination',type=Path)
     grading_detail = grading_actions.add_parser('record')
     grading_detail.add_argument('reference')
+    grading_trial = grading_actions.add_parser('trial')
+    grading_trial.add_argument('reference')
     grading_config = grading_command.parse_args(arguments)
     try:
         session = Session(grading_config.source,grading_config.clock)
@@ -30,6 +32,8 @@ def grading_main(arguments=None):
             report=session.rejection_manifest()
         elif grading_config.command=='record':
             report=session.explain(grading_config.reference)
+        elif grading_config.command=='trial':
+            report=session.trial_advice(grading_config.reference).public()
         elif grading_config.command=='plan':
             report=session.document(grading_config.capacity,grading_config.unavailable)
         elif grading_config.command=='compare':

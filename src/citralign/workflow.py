@@ -11,6 +11,7 @@ from .fruit_knn.service import grading_fit, grading_paired, grading_local_sensit
 from .packline_score.service import grading_calibrate, grading_evaluate, grading_benchmark, grading_audit_residuals, grading_reliability_points, grading_choose_operating_threshold
 from .harvest_shift.service import grading_watch, grading_conditional_population, grading_isolate_mix, grading_paired_historical_reasons, grading_observable_shift_alerts
 from .size_repick.service import grading_build_plan, grading_judge, grading_affected, grading_reserve_sensitivity, grading_availability_impact
+from .trial_tuning.service import grading_trial_advice
 from .grade_docket.service import grading_fingerprint
 
 grading_DATA = Path(__file__).resolve().parents[2]/'sample_data'
@@ -84,15 +85,21 @@ class Session:
         return {'scenario':scenario,'fingerprint':key,'summary':plan.summary(),
                 'queue':[grading_item.public() for grading_item in plan.queue], 'evidence':self.evidence()}
 
+    def trial_advice(self, reference):
+        source = self.by_reference[reference]
+        ticket = next(grading_item for grading_item in self.candidates if grading_item.reference == reference)
+        return grading_trial_advice(source, self.model, self.calibration, self.replay.fit.booked, ticket.cutoff)
+
     def explain(self, reference):
         source = self.by_reference[reference]
-        ticket = next(grading_item for grading_item in self.candidates if grading_item.reference==reference)
-        return {**ticket.public(),'record':source.public(),
-                'revisions':grading_revision_chain(self.source.rows,reference,self.clock.scored),
-                'sensitivity':grading_local_sensitivity(self.model,self.live_signals[reference]),
-                'measurement_bounds':grading_measurement_uncertainty(self.model,grading_perturbation_paths(source,self.geometry)),
-                'importance':grading_attribution_breakdown(self.model,self.live_signals[reference]),
-                'cutoff_transition':grading_cutoff_comparison(self.source.rows,reference,self.clock.calibration_end,self.clock.scored)}
+        ticket = next(grading_item for grading_item in self.candidates if grading_item.reference == reference)
+        return {**ticket.public(), 'record': source.public(),
+                'revisions': grading_revision_chain(self.source.rows, reference, self.clock.scored),
+                'sensitivity': grading_local_sensitivity(self.model, self.live_signals[reference]),
+                'measurement_bounds': grading_measurement_uncertainty(self.model, grading_perturbation_paths(source, self.geometry)),
+                'importance': grading_attribution_breakdown(self.model, self.live_signals[reference]),
+                'cutoff_transition': grading_cutoff_comparison(self.source.rows, reference, self.clock.calibration_end, self.clock.scored),
+                'trial_advice': self.trial_advice(reference).public()}
 
     def rejection_manifest(self):
         return [asdict(grading_item) for grading_item in self.source.rejected]

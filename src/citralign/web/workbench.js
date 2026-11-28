@@ -4,7 +4,9 @@ const $ = id => document.getElementById(id);
 const statusLabels = {scheduled:'已排入',manual:'人工复核',waiting:'等待容量',monitor:'持续观测',held:'分区暂停'};
 const reasonLabels = {AREA_UNAVAILABLE:'分区暂停',CAPACITY_SHORTFALL:'容量不足',BELOW_ACTION_THRESHOLD:'低于处置阈值',
   CAPACITY_RESERVED:'已预留容量',OUTSIDE_READING_ENVELOPE:'读数超出适用范围',AREA_WITHOUT_HISTORY:'分区缺少历史',
-  OUTSIDE_TRAINING_SUPPORT:'超出训练支持',CALIBRATION_REVIEW:'校准样本不足'};
+  OUTSIDE_TRAINING_SUPPORT:'超出训练支持',CALIBRATION_REVIEW:'校准样本不足',
+  PAIR_OUTSIDE_STATION_HISTORY:'搭配超出本工位历史工况',TRIAL_OUTSIDE_READING_RANGE:'试调值超出读数范围',
+  WORST_CASE_CROSSES_REPICK_LINE:'计入误差与区间后仍可能跨返拣线'};
 const numbers = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
 let catalog, active, selected = '', revision = 0, serial = 0, operatorKey = '', ready = false;
 
@@ -74,6 +76,36 @@ function renderRows() {
   }));
   if(!subset.length){$('rows').append(node('p','当前筛选下没有单据。'));}
 }
+function stepLabel(step){
+  if(step===0)return '维持';
+  return `${step>0?'+':''}${step} 档`;
+}
+function optionVerdict(option){
+  if(option.recommended)return '可推荐';
+  return option.reasons.map(code=>reasonLabels[code]||code).join(' · ');
+}
+function renderTrial(advice){
+  const box=node('details');box.open=true;
+  box.append(node('summary','试调建议（滚筒间距 · 皮带速度）'));
+  const head=node('p',`返拣线 ${forecast(advice.cutoff)} · ${advice.note}`);
+  box.append(head);
+  const pick=advice.recommendation;
+  if(pick){
+    const keep=pick.roller_step===0&&pick.speed_step===0;
+    const text=keep
+      ? `当前设定最坏情形 ${forecast(advice.current.worst_case)}，余量 ${forecast(advice.current.margin)}，维持设定即可。`
+      : `建议滚筒间距${stepLabel(pick.roller_step)} → ${formatted(pick.roller_gap)}，皮带速度${stepLabel(pick.speed_step)} → ${formatted(pick.speed_gap)}；试调后预测 ${forecast(pick.expected)}，计入两项测量误差与预测区间的最坏情形 ${forecast(pick.worst_case)}，跨线余量 ${forecast(pick.margin)}。`;
+    const banner=node('p',text);banner.className='trial-ok';box.append(banner);
+  }else{
+    const banner=node('p',`当前最坏情形 ${forecast(advice.current.worst_case)}，余量 ${forecast(advice.current.margin)}；网格内无安全组合，不建议试调。`);
+    banner.className='trial-none';box.append(banner);
+  }
+  const rows=advice.options.map(option=>[stepLabel(option.roller_step),stepLabel(option.speed_step),
+    formatted(option.roller_gap),formatted(option.speed_gap),forecast(option.expected),
+    forecast(option.worst_case),forecast(option.margin),optionVerdict(option)]);
+  box.append(table(['滚筒档','皮带档','滚筒间距','皮带速度','预测','最坏情形','余量','判定'],rows));
+  return box;
+}
 async function inspect(reference){
   if(!reference)return;
   selected=reference;
@@ -99,7 +131,7 @@ async function inspect(reference){
       field.field,formatted(field.raw),formatted(item.sensitivity[pos].difference)])));
     const revisions=node('details');revisions.append(node('summary',`单据修订链（${item.revisions.length}）`));
     revisions.append(table(['版本','状态','到达'],item.revisions.map(rev=>[rev.revision,rev.state,rev.received])));
-    record.append(fields,revisions);
+    record.append(fields,revisions,renderTrial(item.trial_advice));
   }catch(error){if(requestNumber===serial)record.append(node('p',error.message));}
 }
 function charts(){

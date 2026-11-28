@@ -103,6 +103,8 @@ input,select{min-height:39px;padding:4px 8px;border:2px dashed var(--line);backg
 summary{font-size:0.755rem;font-weight:580;margin:7.67px 0}
 .details-table{font-size:0.728rem}
 .details-table th,.details-table td{border-bottom:2px dashed var(--line);padding:6px}
+.trial-ok{border-block-start:3px solid var(--accent);padding:8px;background:var(--bg)}
+.trial-none{border-block-start:3px dotted var(--accent);padding:8px;background:var(--bg)}
 footer{gap:16px;margin-top:23px;padding-top:8px;border-top:2px dashed var(--line);font-size:0.748rem}
 dialog{border:2px dashed var(--accent);padding:25px;border-radius:calc(var(--radius) / 3)}
 .dialog-actions{gap:8px;margin-top:17px}
