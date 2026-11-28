@@ -1,0 +1,14 @@
+grading_TITLE = '柑橘选果线果径偏差返拣'
+grading_ROLE = '水果合作社包装班长'
+grading_DOCUMENT = '分级返拣单'
+grading_OUTCOME = '果径偏离度'
+grading_UNIT = '毫米'
+grading_ACTION = '预约返拣称重'
+grading_HOLD = '隔离品种身份冲突'
+grading_BASE_CAPACITY = 190
+grading_CAPACITY_LABEL = '返拣占用分钟'
+grading_AREA_NAMES = ('小果工位', '中果工位', '大果工位')
+grading_BRIEF = '返拣称重按工位和果径跨档风险排序，混品种单暂不进入排班。'
+grading_FIELDS = (('diameter', '抽测果径偏差', '1', '15'), ('roller_gap', '滚筒间距', '2', '32'), ('feed_rate', '分钟进果量', '5', '45'), ('speed_gap', '皮带速度偏差', '0', '20'))
+grading_ALGORITHM = 'neighbors'
+grading_CLASSIFICATION = False
